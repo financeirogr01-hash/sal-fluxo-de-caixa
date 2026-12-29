@@ -773,18 +773,20 @@ function janHtml(){const mx=Math.max(...JAN.map(z=>z[1])),fin=proj[proj.length-1
   <div class="note" style="margin:10px 0">🗓 Compras <b>realizadas em dezembro</b> de fornecedores que tiraram férias no mês. O pagamento só ocorre em <b>janeiro/27</b>; por isso o saldo de dezembro tem uma "sobra" que <b>já está comprometida</b> com esses títulos.</div>`+
   JAN.map(z=>`<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><b>${z[0]}</b><span>${BRL(z[1])} · ${z[2]} dias · ${(z[1]/JAN_T*100).toFixed(1).replace('.',',')}%</span></div><div style="height:12px;border-radius:7px;background:rgba(255,255,255,.08);margin-top:4px"><i style="display:block;height:100%;width:${z[1]/mx*100}%;border-radius:7px;background:linear-gradient(90deg,#7b5cff,#b8a2ff)"></i></div></div>`).join('')}
 /* ===== modo apresentação presidente ===== */
-const PRES_REF=(()=>{const n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');return(t>='2026-12-01'&&t<='2026-12-27')?t:(t>'2026-12-27'&&t<='2026-12-31'?'2026-12-21':'2026-12-08')})();
+const PRES_REF=(()=>{const n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');return(t>='2026-12-01'&&t<='2026-12-27')?t:(t>'2026-12-27'?(t<='2026-12-31'?t:'2026-12-31'):'2026-12-08')})();
 const addD=(d,n)=>{const dt=new Date(d+'T12:00:00');dt.setDate(dt.getDate()+n);return dt.toISOString().slice(0,10)};
 const monOf=d=>{const dt=new Date(d+'T12:00:00');return addD(d,-((dt.getDay()+6)%7))};
+const ULT=monOf(PRES_REF)==='2026-12-28';
 function presWeeks(){
   const all=real.map(x=>({...x,k:'r'})).concat(proj.map(x=>({...x,k:'p'})));
   const m0=monOf(PRES_REF);
-  return[['wp','SEMANA PASSADA · FECHADA',addD(m0,-7)],['wc','ESTA SEMANA · EM ANDAMENTO',m0],['wn','PRÓXIMA SEMANA · PROJEÇÃO',addD(m0,7)]].map(([c,t,m])=>{
+  /* última semana do ano: não há semana seguinte projetada, então mostra as duas fechadas e a atual */
+  return(ULT?[['wp','SEMANA RETRASADA · FECHADA',addD(m0,-14)],['wn','SEMANA PASSADA · FECHADA',addD(m0,-7)],['wc','ESTA SEMANA · EM ANDAMENTO',m0]]:[['wp','SEMANA PASSADA · FECHADA',addD(m0,-7)],['wc','ESTA SEMANA · EM ANDAMENTO',m0],['wn','PRÓXIMA SEMANA · PROJEÇÃO',addD(m0,7)]]).map(([c,t,m])=>{
     const days=all.filter(x=>x.d>=m&&x.d<=addD(m,6));
     const wk=days.filter(x=>{const g=new Date(x.d+'T12:00:00').getDay();return g>0&&g<6});
     const i0=all.indexOf(days[0]);const si=i0>0?all[i0-1].sf:days[0].si;
     const fin=m==='2026-12-28';const wk2=fin?wk.filter(x=>x.d<='2026-12-30'):wk,dd2=fin?days.filter(x=>x.d<='2026-12-30'):days;
-    return{c,t,m,fri:addD(m,4),lbl:fin?'27/12 a 30/12':null,days:dd2,wk:wk2,si,sf:dd2[dd2.length-1].sf,e:sum(dd2,x=>x.e),s:sum(dd2,x=>x.s)}});
+    return{c,t,m,fri:addD(m,4),lbl:fin?'28/12 a 30/12':null,days:dd2,wk:wk2,si,sf:dd2[dd2.length-1].sf,e:sum(dd2,x=>x.e),s:sum(dd2,x=>x.s)}});
 }
 function renderPres(){
   const W=presWeeks();
@@ -805,8 +807,8 @@ function renderPres(){
     if(w.m==='2026-12-21'&&RGN_TOT)co=`<div class="co re click" data-m="cp:reag">↩ <b>Inclui ${BRL(nN+nM)} reagendados da semana anterior (14 a 18/12)</b><br>21/12: ${BRL(nN)} · 23/12: ${BRL(nM)}${RGN_ADI?' — o adiantamento salarial ('+BRL(RGN_ADI)+') passou de 18/12 para 21/12':''}. <u>Ver detalhe</u></div>`;
     const mxS=w.wk.reduce((a,x)=>x.s>a.s?x:a,w.wk[0]),mnS=w.wk.reduce((a,x)=>x.sf<a.sf?x:a,w.wk[0]);
     let msg;
-    if(i===0)msg=`Fechou com saldo de <b>${BRL(w.sf)}</b>. ${res<0?'As saídas superaram as entradas em <b>'+BRL(-res)+'</b>':'As entradas superaram as saídas em <b>'+BRL(res)+'</b>'}. Maior saída: ${DT(mxS.d)} (${BRL(mxS.s)}); menor saldo: ${DT(mnS.d)} (${BRL(mnS.sf)}).`;
-    else if(i===1){const nr=w.wk.filter(x=>x.k==='r').length;msg=`${nr?nr+' de '+w.wk.length+' dias úteis já realizados; o restante é projeção.':'Semana ainda em projeção (os valores reais entram conforme o fechamento diário).'} Menor saldo da semana: <b>${BRL(mnS.sf)}</b> em ${DT(mnS.d)}. Maior saída: ${DT(mxS.d)} (${BRL(mxS.s)}).`}
+    if(w.t.endsWith('FECHADA'))msg=`Fechou com saldo de <b>${BRL(w.sf)}</b>. ${res<0?'As saídas superaram as entradas em <b>'+BRL(-res)+'</b>':'As entradas superaram as saídas em <b>'+BRL(res)+'</b>'}. Maior saída: ${DT(mxS.d)} (${BRL(mxS.s)}); menor saldo: ${DT(mnS.d)} (${BRL(mnS.sf)}).`;
+    else if(w.c==='wc'){const nr=w.wk.filter(x=>x.k==='r').length;msg=`${nr?nr+' de '+w.wk.length+' dias úteis já realizados; o restante é projeção.':'Semana ainda em projeção (os valores reais entram conforme o fechamento diário).'} Menor saldo da semana: <b>${BRL(mnS.sf)}</b> em ${DT(mnS.d)}. Maior saída: ${DT(mxS.d)} (${BRL(mxS.s)}).`}
     else msg=`Maior saída: <b>${DT(mxS.d)} (${BRL(mxS.s)})</b>${w.wk.some(x=>x.d==='2026-12-18')?' — 2ª parcela do 13º, FGTS e demais':''}. Menor saldo da semana: <b>${BRL(mnS.sf)}</b> em ${DT(mnS.d)}.`;
     return`<div class="pw ${w.c}"><span class="bd">${w.t}</span><div class="rg">${w.lbl||(DT(w.m)+' a '+DT(w.fri))}</div><div class="st">Saldo no início da semana: ${BRL(w.si)}</div>
       <div class="bg1">Saldo no fim da semana</div><div class="big ${g}">${BRL(w.sf)}</div>
@@ -845,14 +847,14 @@ function renderPres(){
   $('p-dez').innerHTML=g2;
 }
 let PF='3s';
-function pfWeeks(){const al=real.concat(proj).filter(x=>x.d.startsWith('2026-12')&&x.d<='2026-12-30'&&[1,2,3,4,5].includes(new Date(x.d+'T12:00:00').getDay()));const o=[];al.forEach(x=>{const m=monOf(x.d);let g=o.find(z=>z.m===m);if(!g){g={m,a:x.d,b:x.d};o.push(g)}g.b=x.d});o.forEach(g=>{g.lbl=g.m==='2026-12-28'?'27/12 A 30/12':DT(g.a)+' A '+DT(g.b)});return o}
+function pfWeeks(){const al=real.concat(proj).filter(x=>x.d.startsWith('2026-12')&&x.d<='2026-12-30'&&[1,2,3,4,5].includes(new Date(x.d+'T12:00:00').getDay()));const o=[];al.forEach(x=>{const m=monOf(x.d);let g=o.find(z=>z.m===m);if(!g){g={m,a:x.d,b:x.d};o.push(g)}g.b=x.d});o.forEach(g=>{g.lbl=g.m==='2026-12-28'?'28/12 A 30/12':DT(g.a)+' A '+DT(g.b)});return o}
 function pfUI(){const h=$('pf-row');if(!h)return;const gs=pfWeeks();const ch=(k,l)=>`<button data-pf="${k}" class="${PF===k?'on':''}">${l}</button>`;
   h.innerHTML=ch('3s','3 semanas (atual)')+ch('dez','Dezembro inteiro')+gs.map((g,i)=>ch(g.m,'Sem '+(i+1)+' · '+g.lbl.toLowerCase())).join('');
   h.querySelectorAll('button').forEach(b=>b.onclick=()=>{PF=b.dataset.pf;pfUI();chartPres()})}
 function chartPres(){
   {const h=$('pf-h');if(h)h.textContent=PF==='3s'?'Três semanas em um só gráfico':PF==='dez'?'Dezembro inteiro em um só gráfico':'Semana '+pfWeeks().find(g=>g.m===PF).lbl.toLowerCase()}
   const host=$('c-pres');if(!host)return;
-  let days,wnames,wcol=['#7aa2ff','#ff9a5a','#b98cff'];const wname=['SEMANA PASSADA','ESTA SEMANA','PRÓXIMA SEMANA'];
+  let days,wnames,wcol=ULT?['#7aa2ff','#b98cff','#ff9a5a']:['#7aa2ff','#ff9a5a','#b98cff'];const wname=ULT?['SEMANA RETRASADA','SEMANA PASSADA','ESTA SEMANA']:['SEMANA PASSADA','ESTA SEMANA','PRÓXIMA SEMANA'];
   if(PF==='3s'){const W3=presWeeks();days=[].concat(...W3.map((w,wi)=>w.wk.map(x=>({...x,wi}))));wnames=wname}
   else{const al=real.map(x=>({...x,k:'r'})).concat(proj.map(x=>({...x,k:'p'}))).filter(x=>x.d.startsWith('2026-12')&&x.d<='2026-12-30'&&[1,2,3,4,5].includes(new Date(x.d+'T12:00:00').getDay()));
     const gs=pfWeeks();const sel=PF==='dez'?gs:gs.filter(g=>g.m===PF);
