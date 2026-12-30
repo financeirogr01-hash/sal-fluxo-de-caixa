@@ -803,9 +803,12 @@ function mkW([c,t,m]){
 /* filtro por semana + faturamento da semana */
 let PSEL='';
 const pwList=()=>{const o=[];for(let m='2026-11-02';m<='2026-12-28';m=addD(m,7))o.push(m);return o};
-const fatDe=m=>m==='2026-11-02'?'2026-11-01':m;
+/* vendas de 24/12 em diante contam na semana de 28 a 30/12 */
+const fatDe=m=>({'2026-11-02':'2026-11-01','2026-12-28':'2026-12-24'})[m]||m;
+const fatAte=m=>({'2026-12-21':'2026-12-23','2026-12-28':'2026-12-31'})[m]||addD(m,6);
+const pwLb=m=>DT(m==='2026-12-28'?m:fatDe(m))+' a '+DT(m==='2026-12-28'?'2026-12-30':fatAte(m));
 const pct1=(a,b)=>(b?a/b*100:0).toFixed(1).replace('.',',')+'%';
-function fatW(m){const a=fatDe(m),b=addD(m,6),ds=Object.keys(FAT.d).filter(d=>d>=a&&d<=b).sort();const f=FAT.f.map(()=>0),lj={},di=[];let t=0;
+function fatW(m){const a=fatDe(m),b=fatAte(m),ds=Object.keys(FAT.d).filter(d=>d>=a&&d<=b).sort();const f=FAT.f.map(()=>0),lj={},di=[];let t=0;
   ds.forEach(d=>{const x=FAT.f.map(()=>0);FAT.d[d].forEach(r=>{const l=lj[r[0]]=lj[r[0]]||FAT.f.map(()=>0);for(let i=0;i<x.length;i++){const v=r[i+1];x[i]+=v;f[i]+=v;l[i]+=v;t+=v}});di.push([d,x])});
   const c=a=>a.map(v=>v/100);return{a,b,ate:ds[ds.length-1],n:ds.length,t:t/100,f:c(f),di:di.map(([d,x])=>[d,c(x)]),lj:Object.entries(lj).map(([i,x])=>[FAT.s[i],c(x)]).sort((p,q)=>sum(q[1],v=>v)-sum(p[1],v=>v))}}
 const fatPer=w=>w.a===w.ate?DT(w.a):DT(w.a)+' a '+DT(w.ate);
@@ -817,7 +820,7 @@ function fatTab(cab,li,w){const tr=(n,x,c='')=>`<tr class="${c}"><td>${n}</td><t
   return`<div class="cpt-w"><table class="cpt ftab"><tr><th>${cab}</th><th>Total</th><th>%</th>${FAT.f.map(n=>`<th>${n}</th>`).join('')}</tr>${li.map(l=>tr(l[0],l[1])).join('')}${tr('Total',w.f,'ftt')}</table></div>`}
 const fatTabs=w=>`<div class="fh">Por dia</div>${fatTab('Dia',w.di.map(([d,x])=>[wd(d)+' '+DT(d),x]),w)}<div class="fh">Por loja</div>${fatTab('Loja',w.lj,w)}`;
 function fatPanel(m){const w=fatW(m);return`<div class="pw fp"><span class="bd">Entradas em detalhe · faturamento</span><div class="rg">${BRL(w.t)}</div><div class="st">Vendas de ${fatPer(w)}${w.ate<w.b?' (até o último dia lançado)':''} · valores em R$</div>${fatBars(w)}<div class="fn">${fatNota}</div>${fatTabs(w)}</div>`}
-function pwUI(){const h=$('pw-f');if(!h)return;const m0=monOf(PRES_REF),bt=m=>`<button type="button" data-w="${m}" aria-pressed="${PSEL===m}" class="${PSEL===m?'on':''}">${DT(fatDe(m))} a ${DT(m==='2026-12-28'?'2026-12-31':addD(m,6))}${m===m0?' · atual':''}</button>`,L=pwList();
+function pwUI(){const h=$('pw-f');if(!h)return;const m0=monOf(PRES_REF),bt=m=>`<button type="button" data-w="${m}" aria-pressed="${PSEL===m}" class="${PSEL===m?'on':''}">${pwLb(m)}${m===m0?' · atual':''}</button>`,L=pwList();
   h.innerHTML=`<div class="pfr"><button type="button" data-w="" aria-pressed="${!PSEL}" class="${PSEL?'':'on'}">3 semanas (atual)</button></div><div class="pfr"><span>Novembro</span>${L.filter(m=>m<'2026-11-30').map(bt).join('')}</div><div class="pfr"><span>Dezembro</span>${L.filter(m=>m>='2026-11-30').map(bt).join('')}</div>`;
   h.querySelectorAll('button').forEach(b=>b.onclick=()=>{PSEL=b.dataset.w;PF=PSEL||'3s';renderPres();pfUI();chartPres();const n=h.querySelector('button.on');if(n)n.focus({preventScroll:true})})}
 function renderPres(){
