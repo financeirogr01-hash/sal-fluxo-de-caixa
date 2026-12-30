@@ -205,7 +205,7 @@ th .hol{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;b
 .pw .dy b{display:block;font-size:13px;color:var(--dc);margin-top:2px;white-space:nowrap}
 .pw .dy .fe{font-size:10px;color:#ffc233;font-weight:700}
 .fat{margin-top:14px;border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.045);border:1px solid var(--line)}.fat .ft{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.fat .ft small{font-size:12px;color:var(--mut)}.fat .ft b{font-size:17px}
-.fb{display:grid;grid-template-columns:62px minmax(20px,1fr) auto 46px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}.fb i{height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.fb u{display:block;height:100%;border-radius:5px}.fb b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.fb em{font-style:normal;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.fb{display:grid;grid-template-columns:64px minmax(20px,1fr) auto 46px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}.fb i{height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.fb u{display:block;height:100%;border-radius:5px}.fb b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.fb em{font-style:normal;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
 .fn{font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:8px}.fv{width:100%;min-height:38px;margin-top:8px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:600 13px Outfit,sans-serif;cursor:pointer}.fv:hover{background:rgba(255,255,255,.1)}
 .pw.fp{--wc:#2fe27d;--wg:rgba(47,226,125,.14);min-width:0}.fp .fb{font-size:14px;grid-template-columns:76px minmax(20px,1fr) auto 52px}.fp .rg{font-size:28px}.fp .fb:first-of-type{margin-top:8px}.fh{font-weight:700;margin:16px 0 6px}
 .pweeks.solo{grid-template-columns:minmax(330px,1fr) minmax(0,2.2fr);align-items:start}@media(max-width:1000px){.pweeks.solo{grid-template-columns:minmax(0,1fr)}}
@@ -811,15 +811,30 @@ const pct1=(a,b)=>(b?a/b*100:0).toFixed(1).replace('.',',')+'%';
 function fatW(m){const a=fatDe(m),b=fatAte(m),ds=Object.keys(FAT.d).filter(d=>d>=a&&d<=b).sort();const f=FAT.f.map(()=>0),lj={},di=[];let t=0;
   ds.forEach(d=>{const x=FAT.f.map(()=>0);FAT.d[d].forEach(r=>{const l=lj[r[0]]=lj[r[0]]||FAT.f.map(()=>0);for(let i=0;i<x.length;i++){const v=r[i+1];x[i]+=v;f[i]+=v;l[i]+=v;t+=v}});di.push([d,x])});
   const c=a=>a.map(v=>v/100);return{a,b,ate:ds[ds.length-1],n:ds.length,t:t/100,f:c(f),di:di.map(([d,x])=>[d,c(x)]),lj:Object.entries(lj).map(([i,x])=>[FAT.s[i],c(x)]).sort((p,q)=>sum(q[1],v=>v)-sum(p[1],v=>v))}}
+/* entradas do caixa por forma: extrato bancário (até 22/11) ou estimativa pelos prazos de recebimento.
+   Regra medida no extrato de 05 a 23/11: débito, crédito, Pix e voucher caem no dia útil seguinte; iFood da semana anterior cai na quarta. O resultado é ajustado para fechar com a entrada realizada. */
+const EXF={"2026-11-02":[354590.12,326062.86,332221.96,162962.93,0,100202.35,0,20135.93],"2026-11-09":[444715.52,348117.86,332511.13,161980.83,0,90395.97,0,20423.24],"2026-11-16":[376028.21,275015.61,288653.32,131226.02,0,97170.81,0,36544.21]};
+const ENK=[0.7192,0.9708,0.9769,1.0262,0,1.988,0,0];
+const RCD=real.filter(x=>x.e>0&&![0,6].includes(new Date(x.d+'T12:00:00').getDay())).map(x=>x.d);
+const fatF=(d,i)=>(FAT.d[d]||[]).reduce((a,r)=>a+r[i+1],0)/100;
+function entW(w){const o={t:w.e,f:FAT.f.map(()=>0),pj:Math.round(sum(w.days.filter(x=>x.k==='p'),x=>x.e)*100)/100,ex:!!EXF[w.m]};
+  if(o.ex){o.f=EXF[w.m].slice();return o}
+  const re=Math.round((w.e-o.pj)*100)/100;if(re<=0)return o;
+  w.days.filter(x=>x.k==='r'&&RCD.includes(x.d)).forEach(x=>{const a=RCD[RCD.indexOf(x.d)-1];for(let d=a;d&&d<x.d;d=addD(d,1))[1,2,3,5].forEach(i=>o.f[i]+=fatF(d,i)*ENK[i]);
+    if(wd(x.d)==='qua')for(let j=0;j<7;j++)o.f[0]+=fatF(addD(w.m,j-7),0)*ENK[0]});
+  const t=sum(o.f,v=>v);if(!t){o.f[7]=re;return o}
+  o.f=o.f.map(v=>Math.round(v/t*re*100)/100);const g=o.f.indexOf(Math.max(...o.f));o.f[g]=Math.round((o.f[g]+re-sum(o.f,v=>v))*100)/100;return o}
+const entBars=o=>{const li=o.f.map((v,i)=>[FAT.f[i],v,FCOR[i]]).filter(x=>x[1]>=.02).sort((a,b)=>(a[0]==='Outros')-(b[0]==='Outros')||b[1]-a[1]);if(o.pj)li.push(['Projetado',o.pj,'rgba(255,255,255,.45)']);const mx=Math.max(...li.map(x=>x[1]));
+  return li.map(([n,v,c])=>`<div class="fb"><span>${n}</span><i><u style="width:${Math.max(v/mx*100,.6)}%;background:${c}"></u></i><b>${BRL(v)}</b><em>${pct1(v,o.t)}</em></div>`).join('')};
+const entTag=o=>o.ex?'Conforme o extrato bancário.':o.pj>=o.t-.01?'Semana futura: valores projetados.':(o.pj?'Realizado e projetado separados':'Total realizado')+'; divisão por forma <b>estimada</b> pelos prazos de recebimento (vendas do dia útil anterior e iFood da semana anterior, já líquidos de taxas).';
 const fatPer=w=>w.a===w.ate?DT(w.a):DT(w.a)+' a '+DT(w.ate);
-const fatBars=w=>{const ix=w.f.map((v,i)=>i).filter(i=>Math.abs(w.f[i])>=.005).sort((a,b)=>(a===7)-(b===7)||w.f[b]-w.f[a]),mx=Math.max(...w.f);return ix.map(i=>`<div class="fb"><span>${FAT.f[i]}</span><i><u style="width:${Math.max(w.f[i]/mx*100,.6)}%;background:${FCOR[i]}"></u></i><b>${BRL(w.f[i])}</b><em>${pct1(w.f[i],w.t)}</em></div>`).join('')};
 const fatNota='As vendas não batem com as entradas do caixa na mesma semana: cartão, iFood e fim de semana caem no banco em outros dias.';
-function fatMini(m){const w=fatW(m);if(!w.n)return'<div class="fat"><div class="ft"><small>Faturamento da semana</small></div><div class="fn">Ainda sem vendas: as entradas desta semana são projeção.</div></div>';
-  return`<div class="fat"><div class="ft"><small>Faturamento · vendas de ${fatPer(w)}</small><b>${BRL(w.t)}</b></div>${fatBars(w)}<button type="button" class="fv" data-m="fat:${m}">Ver por dia e por loja ›</button></div>`}
+function fatMini(wk){const o=entW(wk),w=fatW(wk.m);
+  return`<div class="fat"><div class="ft"><small>Entradas por forma de recebimento</small><b>${BRL(o.t)}</b></div>${entBars(o)}<div class="fn">${entTag(o)}</div>${w.n?`<button type="button" class="fv" data-m="fat:${wk.m}">Ver vendas por dia e por loja ›</button>`:''}</div>`}
 function fatTab(cab,li,w){const tr=(n,x,c='')=>`<tr class="${c}"><td>${n}</td><td class="v tt">${NUM(sum(x,v=>v))}</td><td class="v">${pct1(sum(x,v=>v),w.t)}</td>${x.map(v=>`<td class="v">${NUM(v)}</td>`).join('')}</tr>`;
   return`<div class="cpt-w"><table class="cpt ftab"><tr><th>${cab}</th><th>Total</th><th>%</th>${FAT.f.map(n=>`<th>${n}</th>`).join('')}</tr>${li.map(l=>tr(l[0],l[1])).join('')}${tr('Total',w.f,'ftt')}</table></div>`}
 const fatTabs=w=>`<div class="fh">Por dia</div>${fatTab('Dia',w.di.map(([d,x])=>[wd(d)+' '+DT(d),x]),w)}<div class="fh">Por loja</div>${fatTab('Loja',w.lj,w)}`;
-function fatPanel(m){const w=fatW(m);return`<div class="pw fp"><span class="bd">Entradas em detalhe · faturamento</span><div class="rg">${BRL(w.t)}</div><div class="st">Vendas de ${fatPer(w)}${w.ate<w.b?' (até o último dia lançado)':''} · valores em R$</div>${fatBars(w)}<div class="fn">${fatNota}</div>${fatTabs(w)}</div>`}
+function fatPanel(wk){const o=entW(wk),w=fatW(wk.m);return`<div class="pw fp"><span class="bd">Entradas em detalhe</span><div class="rg">${BRL(o.t)}</div><div class="st">Entradas por forma de recebimento</div>${entBars(o)}<div class="fn">${entTag(o)}</div><div class="fh" style="border-top:1px solid var(--line);padding-top:14px">Vendas de ${fatPer(w)}${w.ate<w.b?' (até o último dia lançado)':''}: ${BRL(w.t)}</div><div class="fn">${fatNota}</div>${fatTabs(w)}</div>`}
 function pwUI(){const h=$('pw-f');if(!h)return;const m0=monOf(PRES_REF),bt=m=>`<button type="button" data-w="${m}" aria-pressed="${PSEL===m}" class="${PSEL===m?'on':''}">${pwLb(m)}${m===m0?' · atual':''}</button>`,L=pwList();
   h.innerHTML=`<div class="pfr"><button type="button" data-w="" aria-pressed="${!PSEL}" class="${PSEL?'':'on'}">3 semanas (atual)</button></div><div class="pfr"><span>Novembro</span>${L.filter(m=>m<'2026-11-30').map(bt).join('')}</div><div class="pfr"><span>Dezembro</span>${L.filter(m=>m>='2026-11-30').map(bt).join('')}</div>`;
   h.querySelectorAll('button').forEach(b=>b.onclick=()=>{PSEL=b.dataset.w;PF=PSEL||'3s';renderPres();pfUI();chartPres();const n=h.querySelector('button.on');if(n)n.focus({preventScroll:true})})}
@@ -853,8 +868,8 @@ function renderPres(){
       <div class="tl"><div class="te"><small>Entradas</small><b>${BRL(w.e)}</b></div><div class="ts"><small>Saídas</small><b>${BRL(w.s)}</b></div><div class="tr ${res>=0?'g':'r'}"><small>Resultado</small><b>${BRL(res)}</b></div></div>
       <div class="hb"><div class="l"><span>Entradas</span><span>${SH(w.e)}</span></div><div class="t"><i style="width:${w.e/mx*100}%;background:linear-gradient(90deg,#1f9d63,#2fe27d)"></i></div></div>
       <div class="hb"><div class="l"><span>Saídas</span><span>${SH(w.s)}</span></div><div class="t"><i style="width:${w.s/mx*100}%;background:linear-gradient(90deg,#c63a30,#ff5a4d)"></i></div></div>
-      ${PSEL?'':fatMini(w.m)}<div class="bg1" style="margin-top:12px">Saldo dia a dia</div><div class="dys">${dys}</div>
-      ${co}${co2}<div class="msg">${msg}</div></div>`}).join('')+(PSEL?fatPanel(PSEL):'');
+      ${PSEL?'':fatMini(w)}<div class="bg1" style="margin-top:12px">Saldo dia a dia</div><div class="dys">${dys}</div>
+      ${co}${co2}<div class="msg">${msg}</div></div>`}).join('')+(PSEL?fatPanel(V[0]):'');
   // pontos de atenção
   const ds=[].concat(...W.map(w=>w.wk));
   const mn=ds.reduce((a,x)=>x.sf<a.sf?x:a,ds[0]);
