@@ -206,6 +206,13 @@ th .hol{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;b
 .pw .dy .fe{font-size:10px;color:#ffc233;font-weight:700}
 .fat{margin-top:14px;border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.045);border:1px solid var(--line)}.fat .ft{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.fat .ft small{font-size:12px;color:var(--mut)}.fat .ft b{font-size:17px}
 .tl .te.click{cursor:pointer}.tl .te.click:hover{background:rgba(47,226,125,.22)!important}.tl .te.click:focus-visible{outline:2px solid var(--g);outline-offset:2px}.tl .te .vd{display:block;font-size:11.5px;text-transform:none;letter-spacing:0;color:#8df5b8;margin-top:2px}
+.av{margin-bottom:16px}.av:focus-visible{outline:2px solid #ff8479;outline-offset:2px}.avh{display:flex;justify-content:space-between;align-items:center;gap:14px 28px;flex-wrap:wrap}.avk{display:flex;gap:12px 28px;flex-wrap:wrap}.avk small{display:block;font-size:12px;color:var(--mut)}.avk b{font-size:16px}.avy{color:var(--y)!important}
+.avf{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.avf label{font-size:12px;color:var(--mut);flex:1 1 180px}.avf select,.avf button{display:block;width:100%;min-height:40px;margin-top:4px;border-radius:12px;border:1px solid var(--line);background:#1c1649;color:#fff;padding:0 12px;font:inherit;font-size:14px}.avf button{width:auto;cursor:pointer}
+.avcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.avcs button{text-align:left;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045);color:#fff;padding:10px 14px;font:inherit;cursor:pointer}.avcs button.on{border-color:#ff9a5a;background:rgba(255,154,90,.16)}.avcs small,.avcs em{display:block;font-size:12px;color:var(--mut);font-style:normal}.avcs b{font-size:16px;white-space:nowrap}
+.avr{border-bottom:1px solid var(--line)}.avb{display:grid;grid-template-columns:210px minmax(40px,1fr) 108px 52px 14px;gap:10px;align-items:center;width:100%;min-height:42px;border:0;background:none;color:#fff;font:inherit;font-size:14px;text-align:left;cursor:pointer;padding:4px 6px}.avb:hover{background:rgba(255,255,255,.05)}.avb i{height:12px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}.avb u{display:block;height:100%;border-radius:6px;background:#ff5a4d}.avb b,.avb em{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.avb em{font-style:normal;color:var(--mut)}.avb s{text-decoration:none;color:var(--mut)}
+.avt{overflow-x:auto;margin:2px 0 12px}.avt table{width:100%;border-collapse:collapse;font-size:13px}.avt th,.avt td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.avt th{background:#1c1649;color:#e8e5ff}.avt th:nth-child(5),.avt td:nth-child(5),.avt tfoot td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}.avt small{display:block;color:var(--mut)}.avt tfoot td{font-weight:700}
+.avn{border-radius:14px;padding:10px 14px;margin-bottom:8px;font-size:13px;line-height:1.55;background:rgba(47,226,125,.1);border:1px solid rgba(47,226,125,.35)}.avn.y{background:rgba(255,194,51,.09);border-color:rgba(255,194,51,.35)}.avn.bad{background:rgba(255,90,77,.12);border-color:rgba(255,90,77,.5)}
+@media(max-width:600px){.avb{grid-template-columns:1fr auto 48px 12px;gap:4px 8px;padding:8px 2px}.avb i{grid-column:1/-1;grid-row:2;height:8px}}
 .ent2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}.ent2 .fat{margin-top:0}.fat>.vr:first-child{margin-top:0;padding-top:0;border-top:0}
 .vr{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.vr .ft{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.vr .ft small{font-size:12px;color:var(--mut)}.vr .ft b{font-size:17px}
 .fb{display:grid;grid-template-columns:64px minmax(20px,1fr) auto 46px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}.fb i{height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.fb u{display:block;height:100%;border-radius:5px}.fb b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.fb em{font-style:normal;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
@@ -374,6 +381,8 @@ th .hol{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;b
   <div class="grid one" id="k-geral2"></div>
   <div class="sec">Dezembro — 01/12 a 31/12 <span class="pill">realizado até 28/12 + projetado a partir de 29/12</span></div>
   <div class="grid one" id="k-geral2b"></div>
+  <div class="sec">Fornecedores — inadimplência</div>
+  <div id="k-avi"></div>
   <div class="sec">Funcionários — folha, 13º e dívidas</div>
   <div class="grid" id="k-geral3"></div>
   <div class="alert" id="al-geral"></div>
@@ -627,6 +636,74 @@ $('k-geral3').innerHTML=
  kpi('Total do 13º salário',T13,BRL(PREV)+' (30/11) + '+BRL(P2)+' (18/12, projetada)')+
  kpi('Dívida dos funcionários',DISP,EMPN+' colaboradores · clique para ver o detalhe',{sg:'y',chip:'● empréstimos a receber'}).replace('class="card','data-m="emp" class="click card')+
  kpi('Total consolidado',SAL+T13,'salário + 13º · a dívida dos funcionários não entra na soma',{dark:1});
+/* INADIMPLÊNCIA AVI – fonte: conciliação AVI/Vespa (posição 29/12/2026), sem os registros de Facão.
+   Só informativo: NÃO entra em DATA.proj (o valor já está dentro da saída projetada de 30/12).
+   Baixa: somente após confirmação do pagamento, incluindo em AVPG  'nº do título':'data do pagamento'. */
+const AVU=["Bigg's 01 · Maringá","Bigg's 02 · Santos Dumont","Bigg's 03 · Goiás","Bigg's 04 · Winston Churchill","Bigg's 05 · Zona Sul","Bigg's 07 · Jamil Scaff","Bigg's 08 e 09 · Paranaguá","Bigg's 11 · Santo Amaro","Bigg's 12 · Saul Elkind","Bigg's 13 · Arthur Thomas","Bigg's 10 · Maritacas","Isaías 01 · Maringá","Mapoli","Rob's","Bigg's 06 · Higienópolis"];
+/* [unidade, NF, título, vencimento, vencimento no banco, valor, v=vencido a=a vencer, acordo 13/01] */
+const AVT=[[0,"11589","262047935","2026-10-20","2026-10-20",3237.3,"v",1],
+[0,"12502","262051614","2026-11-19","2026-11-19",2527.31,"v",1],
+[0,"12531","262051738","2026-11-20","2026-11-20",3358.05,"v",1],
+[0,"12660","262052220","2026-11-22","2026-11-22",5917.05,"v",1],
+[1,"13524","262055270","2026-12-18","2026-12-18",1312.05,"v",0],
+[2,"10769","262044413","2026-09-25","2026-09-25",2638.92,"v",1],
+[2,"13696","262055938","2026-12-25","2026-12-25",1263.34,"v",0],
+[2,"13741","262056101","2026-12-26","2026-12-26",2726.85,"v",0],
+[3,"11608","262048044","2026-10-20","2026-10-20",3084.46,"v",1],
+[4,"12058","262049750","2026-11-03","2026-11-03",916.37,"v",1],
+[4,"12133","262050111","2026-11-06","2026-11-06",88.84,"v",1],
+[4,"13804","262056284","2026-12-27","2026-12-27",7127.09,"v",0],
+[5,"11602","262048010","2026-10-20","2026-10-20",3832.93,"v",1],
+[6,"11996","262049610","2026-11-02","2026-11-02",3936.4,"v",1],
+[6,"12830","262053005","2026-11-28","2026-11-28",643.77,"v",1],
+[7,"12869","262053137","2026-11-29","2026-11-29",7716.16,"v",1],
+[8,"11603","262048028","2026-10-20","2026-10-20",2358.07,"v",1],
+[9,"10412","262042909","2026-09-12","2026-09-12",1818.55,"v",1],
+[9,"10475","262043204","2026-09-14","2026-09-14",4953.71,"v",1],
+[10,"12401","262051142","2026-11-15","2026-11-15",642.39,"v",1],
+[10,"12424","262051240","2026-11-16","2026-11-16",809.82,"v",1],
+[10,"12516","262051681","2026-11-19","2026-11-19",302.45,"v",1],
+[11,"11592","262047951","2026-10-20","2026-10-20",773.21,"v",1],
+[12,"11138","262046181","2026-10-08","2026-10-08",296.04,"v",1],
+[12,"12789","262052866","2026-11-27","2026-11-27",468.3,"v",1],
+[13,"10543","262043492","2026-09-18","2026-09-18",1265.85,"v",1],
+[1,"13211","262054176","2026-12-11","2026-12-30",3640.96,"a",0],
+[2,"13242","262054290","2026-12-11","2026-12-30",2858.83,"a",0],
+[3,"13216","262054184","2026-12-10","2026-12-30",3376.8,"a",0],
+[14,"13006","262053510","2026-12-04","2026-12-30",1024.47,"a",1],
+[5,"12938","262053269","2026-12-03","2026-12-30",3847.02,"a",1],
+[5,"13319","262054494","2026-12-13","2026-12-30",3102.75,"a",0],
+[9,"13218","262054206","2026-12-10","2026-12-30",1568.24,"a",0],
+[10,"12993","262053439","2026-12-03","2026-12-30",1021.15,"a",1]];
+const AVPG={};
+const AVREF={t:84455.50,n:34,e:15,d:'2026-12-30',c:{'2026-09':10677.03,'2026-10':13582.01,'2026-11':27326.91,'2026-12':32869.55}};
+const AVOBS={'262054494':'possível pagamento em 14/12, a confirmar'};
+const AVM={'2026-09':'Setembro','2026-10':'Outubro','2026-11':'Novembro','2026-12':'Dezembro'};
+let AVF={u:'',c:'',ab:-1};
+const avS=a=>Math.round(a.reduce((x,z)=>x+z[5]*100,0))/100,avO=()=>AVT.filter(z=>!AVPG[z[2]]),avC=z=>z[3].slice(0,7),avP=(v,t)=>(t?v/t*100:0).toFixed(1).replace('.',',')+'%';
+function avDiv(){const o=[],c=(n,a,b)=>{if(Math.abs(a-b)>.004)o.push(n+': títulos somam '+(n==='Quantidade'||n==='Empresas'?a:BRL(a))+', informado '+(n==='Quantidade'||n==='Empresas'?b:BRL(b)))};
+  c('Total',avS(AVT),AVREF.t);c('Quantidade',AVT.length,AVREF.n);c('Empresas',new Set(AVT.map(z=>z[0])).size,AVREF.e);
+  for(const m in AVREF.c)c(AVM[m],avS(AVT.filter(z=>avC(z)===m)),AVREF.c[m]);
+  if(new Set(AVT.map(z=>z[2])).size!==AVT.length)o.push('Há número de título repetido');return o}
+function avSt(){const o=avO().length;return !o?'Liquidado':o<AVT.length?'Liquidação parcial':'Aguardando liquidação'}
+function avCard(){const o=avO(),d=avDiv(),ok=!o.length;return`<div class="card click av sg-${ok?'g':'r'}" data-m="avi" role="button" tabindex="0" aria-haspopup="dialog"><div class="avh"><div><div class="lab">INADIMPLÊNCIA | AVI – RAGGA INSUMOS</div><div class="val">${BRL(avS(o))}</div><div class="hint">total em aberto · clique para ver o detalhe</div></div><div class="avk"><div><small>Quantidade</small><b>${o.length} títulos</b></div><div><small>Empresas envolvidas</small><b>${new Set(o.map(z=>z[0])).size}</b></div><div><small>Pagamento integral programado</small><b>${DT(AVREF.d)}/2026</b></div><div><small>Status</small><b class="${ok?'':'avy'}">${avSt()}</b></div></div></div><span class="chip ${d.length?'r':'g'}">${d.length?'⚠ '+d.length+' divergência(s) nos totais':'✓ totais conferidos título a título'}</span></div>`}
+function avBody(){const all=avO(),f=all.filter(z=>(AVF.u===''||z[0]===+AVF.u)&&(!AVF.c||avC(z)===AVF.c)),t=avS(f);
+  const cs=Object.keys(AVM).map(m=>{const a=all.filter(z=>avC(z)===m&&(AVF.u===''||z[0]===+AVF.u)),v=avS(a);return{m,v,n:a.length}}),ct=cs.reduce((a,x)=>a+x.v,0);
+  const g=AVU.map((n,i)=>{const a=f.filter(z=>z[0]===i);return{i,n,a,v:avS(a)}}).filter(x=>x.a.length).sort((a,b)=>b.v-a.v),mx=g.length?g[0].v:1,d=avDiv();
+  return`<div class="hero"><div class="l">${AVF.u!==''||AVF.c?'Em aberto no filtro':'Total em aberto'} · ${f.length} título${f.length===1?'':'s'} · ${g.length} empresa${g.length===1?'':'s'}</div><div class="v">${BRL(t)}</div><div class="l">${avSt()} · pagamento integral programado para ${DT(AVREF.d)}/2026</div></div>
+  <div class="avf"><label>Unidade<select id="av-u"><option value="">Todas</option>${AVU.map((n,i)=>`<option value="${i}"${String(i)===AVF.u?' selected':''}>${n}</option>`).join('')}</select></label><label>Competência<select id="av-c"><option value="">Todas</option>${Object.keys(AVM).map(m=>`<option value="${m}"${m===AVF.c?' selected':''}>${AVM[m]}</option>`).join('')}</select></label>${AVF.u!==''||AVF.c?'<button type="button" id="av-l">Limpar filtros</button>':''}</div>
+  <div class="fh">Saldo por competência</div><div class="avcs">${cs.map(x=>`<button type="button" class="${x.m===AVF.c?'on':''}" aria-pressed="${x.m===AVF.c}" data-avc="${x.m}"><small>${AVM[x.m]}</small><b>${BRL(x.v)}</b><em>${x.n} título${x.n===1?'':'s'} · ${avP(x.v,ct)}</em></button>`).join('')}</div>
+  <div class="fh">Ranking por unidade</div><div class="fn">Do maior para o menor saldo. Clique na unidade para ver os títulos.</div>
+  ${g.map((x,k)=>{const op=AVF.ab===x.i;return`<div class="avr"><button type="button" class="avb" data-avu="${x.i}" aria-expanded="${op}"><span>${k+1}. ${x.n}</span><i><u style="width:${(x.v/mx*100).toFixed(1)}%"></u></i><b>${BRL(x.v)}</b><em>${avP(x.v,t)}</em><s>${op?'▾':'▸'}</s></button>${op?`<div class="avt"><table><thead><tr><th>Competência</th><th>Nota fiscal</th><th>Título</th><th>Vencimento</th><th>Valor em aberto</th><th>Status da auditoria</th></tr></thead><tbody>${x.a.slice().sort((a,b)=>a[3]<b[3]?-1:1).map(z=>`<tr><td>${AVM[avC(z)]}</td><td>${z[1]}</td><td>${z[2]}</td><td>${DT(z[3])}/2026${z[4]!==z[3]?`<small>no banco: ${DT(z[4])}</small>`:''}</td><td>${BRL(z[5])}</td><td>${z[6]==='v'?'Em aberto, vencido':'Em aberto, a vencer no banco'}${z[7]?'<small>acordo 13/01/2027 na planilha</small>':''}${AVOBS[z[2]]?`<small class="avy">⚠ ${AVOBS[z[2]]}</small>`:''}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4">Total da unidade</td><td>${BRL(x.v)}</td><td></td></tr></tfoot></table></div>`:''}</div>`}).join('')||'<div class="fn">Nenhum título em aberto neste filtro.</div>'}
+  <div class="fh">Conferência</div><div class="avn ${d.length?'bad':''}"><b>${d.length?'⚠ Divergência nos totais':'✓ Total, quantidade, empresas e competências conferem com o levantamento'}</b>${d.map(x=>'<br>'+x).join('')}</div>
+  <div class="avn y"><b>Pontos a validar</b><br>• NF 13319 (Bigg's 07, R$ 3.102,75): há no caixa um pagamento à AVI de mesmo valor e mesma loja em 14/12. Confirmar antes de pagar.<br>• Rovigo, NF 12580 (R$ 110,74): está em aberto na planilha, mas fora deste levantamento.<br>• ${AVT.filter(z=>z[7]).length} títulos (${BRL(avS(AVT.filter(z=>z[7])))}) constam na planilha com acordo para 13/01/2027.</div>
+  <div class="fn">Fonte: conciliação AVI / Vespa, posição de 29/12/2026, sem Facão. Competência pelo mês do vencimento original. Valor já incluído na saída projetada de 30/12: este card não soma de novo no caixa. A baixa só é feita após a confirmação do pagamento.</div>`}
+function avDraw(foc){$('av-b').innerHTML=avBody();$('av-u').onchange=e=>{AVF.u=e.target.value;AVF.ab=AVF.u===''?-1:+AVF.u;avDraw('#av-u')};$('av-c').onchange=e=>{AVF.c=e.target.value;avDraw('#av-c')};
+  if($('av-l'))$('av-l').onclick=()=>{AVF={u:'',c:'',ab:-1};avDraw('#av-u')};
+  document.querySelectorAll('[data-avc]').forEach(b=>b.onclick=()=>{AVF.c=AVF.c===b.dataset.avc?'':b.dataset.avc;avDraw('[data-avc="'+b.dataset.avc+'"]')});
+  document.querySelectorAll('[data-avu]').forEach(b=>b.onclick=()=>{const i=+b.dataset.avu;AVF.ab=AVF.ab===i?-1:i;avDraw('[data-avu="'+i+'"]')});
+  if(foc){const e=$('av-b').querySelector(foc);if(e)e.focus({preventScroll:true})}}
+$('k-avi').innerHTML=avCard();
 $('k-real').innerHTML=
  kpi('Entradas no período',rE,'01/11 a 28/12',{sg:'g',chip:'● entrada'})+kpi('Saídas no período',rS,'01/11 a 28/12',{sg:'r',chip:'● saída'})+
  kpi('Entradas − Saídas',rE-rS,'resultado de caixa operacional',{neg:1,sg:rE>=rS?'g':'r'})+kpi('Saldo final em 28/12',rSF,'realizado',{dark:1,sg:sig(rSF)});
@@ -1002,6 +1079,7 @@ function openM(k){
   if(k.startsWith('cp:')){const [d,p]=k.slice(3).split('|');return openCP(d,0,p)}
   if(k.startsWith('dia:'))return openDia(k.slice(4));
   if(k.startsWith('ent:')){$('md').style.maxWidth='1280px';$('md').innerHTML=entHtml(k.slice(4));$('ov').classList.add('on');$('mx').onclick=closeM;$('mx').focus();return}
+  if(k==='avi'){AVF={u:'',c:'',ab:-1};$('md').style.maxWidth='1000px';$('md').innerHTML=`<div class="hd"><b>Inadimplência | AVI – Ragga Insumos</b><button class="x" id="mx" aria-label="Fechar">×</button></div><div id="av-b"></div>`;avDraw();$('ov').classList.add('on');$('mx').onclick=closeM;$('mx').focus();return}
   if(k==='emp'){$('md').style.maxWidth='860px';$('md').innerHTML=`<div class="hd"><b>Empréstimos a funcionários</b><button class="x" id="mx" aria-label="Fechar">×</button></div>`+empHtml();$('ov').classList.add('on');$('mx').onclick=closeM;return}
   if(k==='reag30'){$('md').style.maxWidth='';$('md').innerHTML=`<div class="hd"><b>Reagendados para ${DT(RG30.d)}</b><button class="x" id="mx" aria-label="Fechar">×</button></div><div class="hero"><div class="l">Total reagendado da semana de 07/12 a 11/12</div><div class="v">${BRL(RG30.tot)}</div></div>`+RG30.it.map(i=>`<div class="row"><div class="n">${i[0]}</div><div class="r">${BRL(i[1])}</div></div>`).join('')+`<div class="note" style="color:#ffc233">📌 Valor já lançado como despesa em ${DT(RG30.d)} no fluxo de caixa.</div><div class="row" style="background:rgba(255,194,51,.12)"><div class="n"><b>Total</b></div><div class="r"><b>${BRL(RG30.tot)}</b></div></div>`;$('ov').classList.add('on');$('mx').onclick=closeM;return}
   if(k==='reag'){$('md').style.maxWidth='';$('md').innerHTML=`<div class="hd"><b>Reagendamentos de pagamentos</b><button class="x" id="mx" aria-label="Fechar">×</button></div>`+reagHtml();$('ov').classList.add('on');$('mx').onclick=closeM;return}
@@ -1022,7 +1100,7 @@ function closeM(){$('ov').classList.remove('on')}
 $('ov').onclick=e=>{if(e.target.id==='ov')closeM()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-m]');if(c)openM(c.dataset.m)});
-addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.te[data-m]')){e.preventDefault();openM(e.target.dataset.m)}});
+addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.te[data-m],.av[data-m]')){e.preventDefault();openM(e.target.dataset.m)}});
 
 /* tabela diária */
 const MESES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
